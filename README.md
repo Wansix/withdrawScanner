@@ -1,36 +1,17 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 암호화폐 출금 경로 찾기
 
-## Getting Started
+가장 저렴한 암호화폐 출금 경로를 찾아주는 웹 애플리케이션입니다.
 
-First, run the development server:
+## 지원 플랫폼
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **체인**: ETH, SOL, AVAX, POL, BNB, KAIA, OP (Optimism), ARB1 (Arbitrum)
+- **지갑**: Metamask (EVM), Phantom (Solana), Burrito (EVM)
+- **거래소**: Upbit, Bithumb
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 기능
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. 받을 체인 선택
+2. 지갑 선택 (SOL 선택 시 Phantom 자동 선택)
+3. 거래소 선택 (Upbit, Bithumb)
+4. 스캔 버튼 클릭 → 최저 수수료 경로 추천# withdrawScanner

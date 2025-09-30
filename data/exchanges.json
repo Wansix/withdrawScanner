@@ -1,0 +1,41 @@
+{
+  "exchanges": {
+    "bithumb": {
+      "withdraw": {
+        "ETH": { "ETH": 0.005, "arb1": 0.00000117, "op": 0.0000002 },
+        "USDT": { "TRON": 0.0, "ETH": 4, "KAIA": 0.1 },
+        "USDC": { "ETH": 1 },
+        "USDS": { "ETH": 1 },
+        "SOL": { "SOLANA": 0.009 },
+        "AVAX": { "AVAX": 0.01 },
+        "POL": { "POL": 0.009 },
+        "BNB": { "BNB": 0.001 },
+        "ARB": { "arb1": 0.2 },
+        "KAIA": { "KAIA": 0.5 }
+      },
+      "wallet_support": {
+        "metamask": ["EVM"],
+        "burrito": ["EVM"],
+        "klip": ["ETH", "KAIA"]
+      }
+    },
+    "upbit": {
+      "withdraw": {
+        "ETH": { "ETH": 0.007 },
+        "USDT": { "TRON": 0.0, "ETH": 4, "KAIA": 0.1 },
+        "USDC": { "ETH": 1, "SOLANA": 0.7 },
+        "USDS": { "ETH": 3.15 },
+        "SOL": { "SOLANA": 0.009 },
+        "AVAX": { "AVAX": 0.01 },
+        "POL": { "POL": 0.009 },
+        "BNB": { "BNB": null },
+        "ARB": { "arb1": 0.225 }
+      },
+      "wallet_support": {
+        "metamask": ["EVM"],
+        "kaia": ["KAIA"],
+        "phantom": ["SOLANA"]
+      }
+    }
+  }
+}
