@@ -89,6 +89,49 @@ export default function ResultCard({ result }: ResultCardProps) {
           </div>
         </div>
       )}
+
+      {result.routes.length > 1 && (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+            다른 가능한 경로 ({result.routes.length - 1}개)
+          </h3>
+          <div className="space-y-4">
+            {result.routes
+              .filter((route) => route !== result.recommendation)
+              .map((route, index) => (
+                <div
+                  key={index}
+                  className="bg-white border border-gray-200 rounded-lg p-4"
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <div>
+                      <span className="font-semibold text-gray-800">
+                        {route.exchange.toUpperCase()} - {route.token}
+                      </span>
+                      {!route.isDirectRoute && (
+                        <span className="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                          DEX 스왑
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm font-semibold text-gray-600">
+                      {formatNumber(route.fee)} {route.token}
+                    </span>
+                  </div>
+                  
+                  <div className="space-y-1 text-xs text-gray-600">
+                    {route.steps.map((step, stepIndex) => (
+                      <div key={stepIndex} className="flex items-start">
+                        <span className="text-gray-400 mr-2">{stepIndex + 1}.</span>
+                        <span>{step}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

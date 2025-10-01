@@ -1,5 +1,6 @@
-import { Chain, Wallet, Exchange, ExchangesData, WithdrawalRoute, ScanResult } from '@/types';
+import { Chain, Wallet, Exchange, ExchangesData, WithdrawalRoute, ScanResult, DEXsData } from '@/types';
 import { formatNumber } from './formatNumber';
+import dexData from '@/data/dex.json';
 
 // 체인과 네트워크 매핑
 const CHAIN_NETWORK_MAP: Record<string, string[]> = {
@@ -11,13 +12,14 @@ const CHAIN_NETWORK_MAP: Record<string, string[]> = {
   KAIA: ['KAIA'],
   OP: ['op'],
   ARB1: ['arb1'],
+  BASE: ['base'],
 };
 
 // 지갑이 지원하는 체인 매핑
 const WALLET_CHAIN_SUPPORT: Record<Wallet, string[]> = {
-  metamask: ['ETH', 'AVAX', 'POL', 'BNB', 'OP', 'ARB1'], // EVM 체인들
+  metamask: ['ETH', 'AVAX', 'POL', 'BNB', 'OP', 'ARB1', 'KAIA', 'BASE'], // EVM 체인들
   phantom: ['SOL'],
-  burrito: ['ETH', 'AVAX', 'POL', 'BNB', 'OP', 'ARB1'], // EVM 체인들
+  burrito: ['ETH', 'AVAX', 'POL', 'BNB', 'OP', 'ARB1', 'KAIA', 'BASE'], // EVM 체인들
 };
 
 // 네트워크가 어떤 체인에 속하는지 확인
@@ -47,7 +49,7 @@ function exchangeSupportsWallet(
 
   // EVM 지원 확인
   if (walletSupport.includes('EVM')) {
-    return ['ETH', 'AVAX', 'POL', 'BNB', 'KAIA', 'OP', 'ARB1'].includes(targetChain);
+    return ['ETH', 'AVAX', 'POL', 'BNB', 'KAIA', 'OP', 'ARB1', 'BASE'].includes(targetChain);
   }
 
   // SOLANA 지원 확인
@@ -67,6 +69,11 @@ export function findWithdrawalPath(
 ): ScanResult {
   const routes: WithdrawalRoute[] = [];
 
+  console.log("targetChain", targetChain);
+  console.log("targetWallet", targetWallet);
+  console.log("selectedExchanges", selectedExchanges);
+  console.log("exchangesData", exchangesData);
+
   for (const exchangeName of selectedExchanges) {
     const exchangeData = exchangesData.exchanges[exchangeName];
     if (!exchangeData) continue;
@@ -82,17 +89,18 @@ export function findWithdrawalPath(
     if (directRoute) {
       routes.push(directRoute);
     } else {
-      // Rule 2 & 3: 대체 경로 찾기
-      const alternativeRoute = findAlternativeRoute(
-        exchangeName,
-        exchangeData,
-        targetChain,
-        targetWallet
-      );
+      console.log("no direct route find alternative route");
+        // Rule 2 & 3: 대체 경로 찾기
+        const alternativeRoutes = findAlternativeRouteWithCrossChainSwap(
+          exchangeName,
+          exchangeData,
+          targetChain,
+          targetWallet
+        );
 
-      if (alternativeRoute) {
-        routes.push(alternativeRoute);
-      }
+        console.log("alternativeRoutes", alternativeRoutes);
+
+        routes.push(...alternativeRoutes);
     }
   }
 
@@ -137,10 +145,12 @@ function findDirectRoute(
   let bestRoute: WithdrawalRoute | null = null;
   
   for (const token in exchangeData.withdraw) {
-    const networks = exchangeData.withdraw[token];
+    const tokenData = exchangeData.withdraw[token];
+    const supportChains = tokenData.support_chain;
     
-    for (const network in networks) {
-      const fee = networks[network];
+    for (const network in supportChains) {
+      const feeData = supportChains[network];
+      const fee = feeData.withdraw_fee;
       
       // null 수수료는 출금 불가능한 것으로 간주
       if (fee === null) continue;
@@ -157,10 +167,9 @@ function findDirectRoute(
             fee,
             wallet: targetWallet,
             steps: [
-              `${exchangeName.toUpperCase()}에서 ${token} 출금`,
+              `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${targetWallet} 지갑`,
               `네트워크: ${network}`,
-              `수수료: ${formatNumber(fee)} ${token}`,
-              `${targetWallet} 지갑으로 직접 전송`
+              `수수료: ${formatNumber(fee)} ${token}`
             ],
             isDirectRoute: true,
           };
@@ -172,77 +181,66 @@ function findDirectRoute(
   return bestRoute;
 }
 
-function findAlternativeRoute(
+function findAlternativeRouteWithCrossChainSwap(
   exchangeName: string,
   exchangeData: any,
   targetChain: Chain,
   targetWallet: Wallet
-): WithdrawalRoute | null {
-  // Rule 3: 거래소가 다른 지갑을 지원하는 경우
-  const alternativeWallets = Object.keys(exchangeData.wallet_support).filter(
-    w => w !== targetWallet
-  );
-
-  for (const altWallet of alternativeWallets) {
-    const directRoute = findDirectRoute(
-      exchangeName,
-      exchangeData,
-      targetChain,
-      altWallet as Wallet
-    );
-
-    if (directRoute) {
-      return {
-        ...directRoute,
-        wallet: targetWallet,
-        alternativeWallet: altWallet,
-        steps: [
-          `${exchangeName.toUpperCase()}에서 ${directRoute.token} 출금`,
-          `네트워크: ${directRoute.network}`,
-          `수수료: ${formatNumber(directRoute.fee)} ${directRoute.token}`,
-          `${altWallet} 지갑으로 전송`,
-          `${altWallet}에서 ${targetWallet}로 전송 (추가 단계 필요)`
-        ],
-        isDirectRoute: false,
-      };
-    }
-  }
-
-  // Rule 2: 크로스체인 스왑이 필요한 경우
-  // 가장 저렴한 출금 경로를 찾고, 크로스체인 스왑 제안
-  let cheapestWithdraw: { token: string; network: string; fee: number } | null = null;
+): WithdrawalRoute[] {
+  const possibleRoutes: WithdrawalRoute[] = [];
 
   for (const token in exchangeData.withdraw) {
-    const networks = exchangeData.withdraw[token];
+    const tokenData = exchangeData.withdraw[token];
+    console.log("tokenData", tokenData);
+    const supportChains = tokenData.support_chain;
+    console.log("supportChains", supportChains);
     
-    for (const network in networks) {
-      const fee = networks[network];
+    for (const network in supportChains) {
+      const feeData = supportChains[network];
+      const fee = feeData.withdraw_fee;
       
       if (fee === null) continue;
       
-      if (!cheapestWithdraw || fee < cheapestWithdraw.fee) {
-        cheapestWithdraw = { token, network, fee };
-      }
+      // 출금할 체인 찾기
+      const withdrawChain = getChainFromNetwork(network);
+      if (!withdrawChain) continue;
+
+      // 출금 체인에서 목표 체인으로 DEX 스왑 가능한지 확인
+      const dexSwapRoute = findDEXSwapRoute(withdrawChain, targetChain);
+      if (!dexSwapRoute) continue;
+
+      const route: WithdrawalRoute = {
+        exchange: exchangeName,
+        token,
+        network,
+        fee,
+        wallet: targetWallet,
+        steps: [
+          `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${targetWallet} 지갑`,
+          `네트워크: ${network}`,
+          `수수료: ${formatNumber(fee)} ${token}`,
+          `${withdrawChain}에서 ${targetChain}으로 ${dexSwapRoute.dex} 스왑`
+        ],
+        isDirectRoute: false,
+      };
+
+      possibleRoutes.push(route);
     }
   }
 
-  if (cheapestWithdraw) {
-    return {
-      exchange: exchangeName,
-      token: cheapestWithdraw.token,
-      network: cheapestWithdraw.network,
-      fee: cheapestWithdraw.fee,
-      wallet: targetWallet,
-      steps: [
-        `${exchangeName.toUpperCase()}에서 ${cheapestWithdraw.token} 출금`,
-        `네트워크: ${cheapestWithdraw.network}`,
-        `수수료: ${formatNumber(cheapestWithdraw.fee)} ${cheapestWithdraw.token}`,
-        `크로스체인 스왑을 통해 ${targetChain}로 변환 (추가 수수료 발생)`,
-        `${targetWallet} 지갑으로 전송`
-      ],
-      isDirectRoute: false,
-    };
-  }
+  return possibleRoutes;
+}
 
+// DEX를 통해 두 체인 간 스왑이 가능한지 확인
+function findDEXSwapRoute(fromChain: string, toChain: string): { dex: string; supported: boolean } | null {
+  const dexs = dexData as DEXsData;
+  
+  for (const dexName in dexs.dexs) {
+    const dex = dexs.dexs[dexName];
+    if (dex.support_chains.includes(fromChain) && dex.support_chains.includes(toChain)) {
+      return { dex: dexName, supported: true };
+    }
+  }
+  
   return null;
 }

@@ -7,7 +7,7 @@ interface ScanFormProps {
   onScan: (chain: Chain, wallet: Wallet, exchanges: Exchange[]) => void;
 }
 
-const CHAINS: Chain[] = ['ETH', 'SOL', 'AVAX', 'POL', 'BNB', 'KAIA', 'OP', 'ARB1'];
+const CHAINS: Chain[] = ['ETH', 'SOL', 'AVAX', 'POL', 'BNB', 'KAIA', 'OP', 'ARB1', 'BASE'];
 const WALLETS: { value: Wallet; label: string }[] = [
   { value: 'metamask', label: 'Metamask (EVM)' },
   { value: 'phantom', label: 'Phantom (Solana)' },
@@ -31,7 +31,7 @@ export default function ScanForm({ onScan }: ScanFormProps) {
     if (selectedChain === 'SOL') {
       return wallet.value === 'phantom';
     }
-    // EVM 체인들 (ETH, AVAX, POL, BNB, KAIA, OP, ARB1)
+    // EVM 체인들 (ETH, AVAX, POL, BNB, KAIA, OP, ARB1, BASE)
     return wallet.value !== 'phantom';
   });
 

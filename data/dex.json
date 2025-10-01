@@ -1,0 +1,7 @@
+{
+    "dexs":{
+        "1inch":{
+            "support_chains":["ETH","AVAX","POL","BNB","OP","ARB1","BASE","SOL"]
+        }
+    }
+}

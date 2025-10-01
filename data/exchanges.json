@@ -2,37 +2,110 @@
   "exchanges": {
     "bithumb": {
       "withdraw": {
-        "ETH": { "ETH": 0.005, "arb1": 0.00000117, "op": 0.0000002 },
-        "USDT": { "TRON": 0.0, "ETH": 4, "KAIA": 0.1 },
-        "USDC": { "ETH": 1 },
-        "USDS": { "ETH": 1 },
-        "SOL": { "SOLANA": 0.009 },
-        "AVAX": { "AVAX": 0.01 },
-        "POL": { "POL": 0.009 },
-        "BNB": { "BNB": 0.001 },
-        "ARB": { "arb1": 0.2 },
-        "KAIA": { "KAIA": 0.5 }
+        "ETH": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 0.005 },
+            "ARB1": { "withdraw_fee": 0.00000117 },
+            "OP": { "withdraw_fee": 0.0000002 }
+          }
+        },
+        "USDT": {
+          "support_chain": {
+            "TRON": { "withdraw_fee": 0.0 },
+            "ETH": { "withdraw_fee": 4 },
+            "KAIA": { "withdraw_fee": 0.1 }
+          }
+        },
+        "USDC": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 1 }
+          }
+        },
+        "USDS": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 1 }
+          }
+        },
+        "SOL": {
+          "support_chain": {
+            "SOLANA": { "withdraw_fee": 0.009 }
+          }
+        },
+        "AVAX": {
+          "support_chain": {
+            "AVAX": { "withdraw_fee": 0.01 }
+          }
+        },
+        "POL": {
+          "support_chain": {
+            "POL": { "withdraw_fee": 0.009 }
+          }
+        },
+        "BNB": {
+          "support_chain": {
+            "BNB": { "withdraw_fee": 0.001 }
+          }
+        },
+        "KAIA": {
+          "support_chain": {
+            "KAIA": { "withdraw_fee": 0.5 }
+          }
+        }
       },
       "wallet_support": {
-        "metamask": ["EVM"],
-        "burrito": ["EVM"],
+        "metamask": ["ETH", "ARB1", "OP", "BASE", "KAIA", "AVAX", "POL", "BNB"],
+        "burrito": ["ETH", "ARB1", "OP", "BASE", "KAIA", "AVAX", "POL", "BNB"],
         "klip": ["ETH", "KAIA"]
       }
     },
     "upbit": {
       "withdraw": {
-        "ETH": { "ETH": 0.007 },
-        "USDT": { "TRON": 0.0, "ETH": 4, "KAIA": 0.1 },
-        "USDC": { "ETH": 1, "SOLANA": 0.7 },
-        "USDS": { "ETH": 3.15 },
-        "SOL": { "SOLANA": 0.009 },
-        "AVAX": { "AVAX": 0.01 },
-        "POL": { "POL": 0.009 },
-        "BNB": { "BNB": null },
-        "ARB": { "arb1": 0.225 }
+        "ETH": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 0.007 }
+          }
+        },
+        "USDT": {
+          "support_chain": {
+            "TRON": { "withdraw_fee": 0.0 },
+            "ETH": { "withdraw_fee": 4 },
+            "KAIA": { "withdraw_fee": 0.1 }
+          }
+        },
+        "USDC": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 1 },
+            "SOLANA": { "withdraw_fee": 0.7 }
+          }
+        },
+        "USDS": {
+          "support_chain": {
+            "ETH": { "withdraw_fee": 3.15 }
+          }
+        },
+        "SOL": {
+          "support_chain": {
+            "SOLANA": { "withdraw_fee": 0.009 }
+          }
+        },
+        "AVAX": {
+          "support_chain": {
+            "AVAX": { "withdraw_fee": 0.01 }
+          }
+        },
+        "POL": {
+          "support_chain": {
+            "POL": { "withdraw_fee": 0.009 }
+          }
+        },
+        "BNB": {
+          "support_chain": {
+            "BNB": { "withdraw_fee": null }
+          }
+        }
       },
       "wallet_support": {
-        "metamask": ["EVM"],
+        "metamask": ["ETH", "ARB1", "OP", "BASE", "KAIA", "AVAX", "POL", "BNB"],
         "kaia": ["KAIA"],
         "phantom": ["SOLANA"]
       }

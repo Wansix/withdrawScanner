@@ -4,7 +4,7 @@
 
 ## 지원 플랫폼
 
-- **체인**: ETH, SOL, AVAX, POL, BNB, KAIA, OP (Optimism), ARB1 (Arbitrum)
+- **체인**: ETH, SOL, AVAX, POL, BNB, KAIA, OP (Optimism), ARB1 (Arbitrum), BASE
 - **지갑**: Metamask (EVM), Phantom (Solana), Burrito (EVM)
 - **거래소**: Upbit, Bithumb
 

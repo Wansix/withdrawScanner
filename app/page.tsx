@@ -32,7 +32,7 @@ export default function Home() {
 
         <footer className="mt-12 text-center text-sm text-gray-600">
           <p>
-            지원 체인: ETH, SOL, AVAX, POL, BNB, KAIA, OP, ARB1
+            지원 체인: ETH, SOL, AVAX, POL, BNB, KAIA, OP, ARB1, BASE
           </p>
           <p className="mt-1">
             지원 거래소: Upbit, Bithumb
