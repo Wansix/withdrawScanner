@@ -160,14 +160,17 @@ function findDirectRoute(
       // 네트워크가 목표 체인과 일치하는지 확인
       if (chainFromNetwork === targetChain || possibleNetworks.some(n => n.toUpperCase() === network.toUpperCase())) {
         if (!bestRoute || fee < (bestRoute.fee ?? Infinity)) {
+          // SOL 출금 시에는 반드시 Phantom 지갑 사용
+          const actualWallet = token === 'SOL' ? 'phantom' : targetWallet;
+          
           bestRoute = {
             exchange: exchangeName,
             token,
             network,
             fee,
-            wallet: targetWallet,
+            wallet: actualWallet,
             steps: [
-              `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${targetWallet} 지갑`,
+              `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${actualWallet} 지갑`,
               `네트워크: ${network}`,
               `수수료: ${formatNumber(fee)} ${token}`
             ],
@@ -209,14 +212,17 @@ function findAlternativeRouteWithCrossChainSwap(
       const dexSwapRoute = findDEXSwapRoute(withdrawChain, targetChain);
       if (!dexSwapRoute) continue;
 
+      // SOL 출금 시에는 반드시 Phantom 지갑 사용
+      const actualWallet = token === 'SOL' ? 'phantom' : targetWallet;
+      
       const route: WithdrawalRoute = {
         exchange: exchangeName,
         token,
         network,
         fee,
-        wallet: targetWallet,
+        wallet: actualWallet,
         steps: [
-          `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${targetWallet} 지갑`,
+          `${exchangeName.toUpperCase()}에서 ${token} 출금 → ${actualWallet} 지갑`,
           `네트워크: ${network}`,
           `수수료: ${formatNumber(fee)} ${token}`,
           `${withdrawChain}에서 ${targetChain}으로 ${dexSwapRoute.dex} 스왑`
